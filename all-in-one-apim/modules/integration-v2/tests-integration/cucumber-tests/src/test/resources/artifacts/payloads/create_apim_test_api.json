@@ -34,8 +34,13 @@
   "operations": [
     {
       "verb": "GET",
-      "target": "/customers/{id}"
+      "target": "/customers/{id}",
+      "scopes": [
+
+      ]
     }
   ],
-  "isDefaultVersion": true
+  "isDefaultVersion": true,
+  "additionalProperties": [],
+  "additionalPropertiesMap": {}
 }
