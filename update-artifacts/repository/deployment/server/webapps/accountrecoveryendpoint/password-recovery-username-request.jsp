@@ -15,11 +15,13 @@
   ~ specific language governing permissions and limitations
   ~ under the License.
   --%>
+  
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 
 <%@ page import="org.owasp.encoder.Encode" %>
 <%@ page import="java.io.File" %>
 <%@ page import="org.apache.commons.lang.StringUtils" %>
+<%@ page import="org.wso2.carbon.identity.application.authentication.endpoint.util.AuthenticationEndpointUtil" %>
 <%@ page import="org.wso2.carbon.identity.mgt.endpoint.util.IdentityManagementEndpointConstants" %>
 <%@ page import="org.wso2.carbon.identity.mgt.endpoint.util.IdentityManagementEndpointUtil" %>
 <%@ page import="org.wso2.carbon.identity.mgt.endpoint.util.client.PreferenceRetrievalClient" %>
@@ -136,8 +138,16 @@
                                     "If.you.do.not.specify.tenant.domain.consider.as.super.tenant")%>
                             </div>
                             <%
-                                String callback = Encode.forHtmlAttribute
-                                        (request.getParameter("callback"));
+                                String callback = request.getParameter("callback");
+
+                                // Validate the callback URL
+                                if (!StringUtils.isBlank(callback)
+                                        && !StringUtils.equalsIgnoreCase(callback, "null")
+                                        && !AuthenticationEndpointUtil.isValidMultiOptionURI(callback)) {
+                                    callback = null;
+                                }
+                                callback = Encode.forHtmlAttribute(callback);
+
                                 if (callback != null) {
                             %>
                             <div>
