@@ -17,7 +17,9 @@
 
 package org.wso2.am.integration.tests.application;
 
+import org.apache.commons.lang.StringUtils;
 import org.junit.Assert;
+import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Factory;
@@ -164,5 +166,16 @@ public class ApplicationBlockSubscriptionTestCase extends APIManagerLifecycleBas
         ApplicationKeyDTO applicationKeyDTO = restAPIStoreClientUser.generateKeys(applicationId, "3600", null,
                 ApplicationKeyGenerateRequestDTO.KeyTypeEnum.PRODUCTION, null, grantTypes);
         accessToken = applicationKeyDTO.getToken().getAccessToken();
+    }
+
+    @AfterClass(alwaysRun = true)
+    public void cleanUpArtifacts() throws Exception {
+        if (StringUtils.isNotEmpty(applicationId)) {
+            restAPIStoreClientUser.deleteApplication(applicationId);
+        }
+        if (StringUtils.isNotEmpty(apiId)) {
+            restAPIPublisher.deleteAPI(apiId);
+        }
+        super.cleanUp();
     }
 }
