@@ -582,7 +582,6 @@ public class PublisherBaseSteps {
         boolean defaultVersion = Boolean.parseBoolean(isDefault);
         String url = Utils.getNewAPIVersionURL(baseUrl, resourceType, newVersion, defaultVersion, actualResourceID);
 
-
         Map<String, String> headers = new HashMap<>();
         headers.put(Constants.REQUEST_HEADERS.AUTHORIZATION,
                 "Bearer " + TestContext.get("publisherAccessToken").toString());

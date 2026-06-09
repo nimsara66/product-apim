@@ -74,7 +74,6 @@ Feature: Publisher API Creation and Deployment
     |  GraphQLAPIId  |APIMTestGraphQL |apiTestGraphQLContext |1.0.0      |
     |  AsyncAPIId    |APIMAsyncTest   |apimAsyncContext      |1.0.0      |
 
-
     Scenario: Application creation
       When I create a test application and store the id as "<createdAppId>"
       Then I generate keys for application "<createdAppId>" and store consumer secret as "<consumerSecret>" and key mapping id as "<keyMappingId>"
