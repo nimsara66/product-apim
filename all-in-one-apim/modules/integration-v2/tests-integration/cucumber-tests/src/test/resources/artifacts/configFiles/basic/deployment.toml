@@ -13,6 +13,9 @@ create_admin_account = true
 [user_store]
 type = "database_unique_id"
 
+[keystore]
+userstore_password_encryption = "InternalKeyStore"
+
 [keystore.tls]
 file_name =  "wso2carbon.jks"
 type =  "JKS"
@@ -294,3 +297,6 @@ password = "$env{SHARED_DATABASE_PASSWORD}"
 validationQuery = "$env{SHARED_DATABASE_VALIDATION_QUERY}"
 pool_options.maxActive = "100"
 pool_options.maxWait = "60000"
+
+[system.parameter]
+"org.wso2.CipherTransformation"="RSA/ECB/OAEPwithSHA1andMGF1Padding"
