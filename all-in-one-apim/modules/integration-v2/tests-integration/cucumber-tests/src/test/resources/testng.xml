@@ -23,23 +23,23 @@
             <class name="org.wso2.am.integration.cucumbertests.runners.publisher.APIDocumentsTestRunner"/>
             <class name="org.wso2.am.integration.cucumbertests.runners.publisher.APIOtherCommonConfigurationsRunner"/>
             <class name="org.wso2.am.integration.cucumbertests.runners.publisher.CreateApplicationRunner"/>
-<!--            <class name="org.wso2.am.integration.cucumbertests.runners.migration.MigratedAPIVerificationRunner"/>-->
-<!--            <class name="org.wso2.am.integration.cucumbertests.runners.migration.MigratedAPIDocumentationRunner"/>-->
-<!--            <class name="org.wso2.am.integration.cucumbertests.runners.migration.MigratedAPIRevisionRunner"/>-->
-<!--            <class name="org.wso2.am.integration.cucumbertests.runners.migration.NewAPIProductWithMigratedAPIs"/>-->
-<!--            <class name="org.wso2.am.integration.cucumbertests.runners.migration.MigratedAPIProductsRunner"/>-->
-<!--            <class name="org.wso2.am.integration.cucumbertests.runners.migration.MigratedSharedScopesRunner"/>-->
-<!--            <class name="org.wso2.am.integration.cucumbertests.runners.migration.MigratedAPIDefinitionRunner"/>-->
-<!--            <class name="org.wso2.am.integration.cucumbertests.runners.migration.MigratedAPIUpdateRunner"/>-->
-<!--            <class name="org.wso2.am.integration.cucumbertests.runners.migration.MigratedAPISearchRunner"/>-->
-<!--            <class name="org.wso2.am.integration.cucumbertests.runners.migration.MigratedAPIVersioningRunner"/>-->
-<!--            <class name="org.wso2.am.integration.cucumbertests.runners.migration.MigratedAPILifecycleRunner"/>-->
-<!--            <class name="org.wso2.am.integration.cucumbertests.runners.migration.MigratedOASAPIRunner"/>-->
-<!--            <class name="org.wso2.am.integration.cucumbertests.runners.migration.APIPoliciesRunner"/>-->
-<!--            <class name="org.wso2.am.integration.cucumbertests.runners.migration.MigratedApplicationUpdateRunner"/>-->
-<!--            <class name="org.wso2.am.integration.cucumbertests.runners.migration.MigratedApplicationSubscriptionRunner"/>-->
-<!--            <class name="org.wso2.am.integration.cucumbertests.runners.migration.MigratedApplicationOauthKeysRunner"/>-->
-<!--            <class name="org.wso2.am.integration.cucumbertests.runners.migration.APIProviderChangeRunner"/>-->
+            <class name="org.wso2.am.integration.cucumbertests.runners.migration.MigratedAPIVerificationRunner"/>
+            <class name="org.wso2.am.integration.cucumbertests.runners.migration.MigratedAPIDocumentationRunner"/>
+            <class name="org.wso2.am.integration.cucumbertests.runners.migration.MigratedAPIRevisionRunner"/>
+            <class name="org.wso2.am.integration.cucumbertests.runners.migration.NewAPIProductWithMigratedAPIs"/>
+            <class name="org.wso2.am.integration.cucumbertests.runners.migration.MigratedAPIProductsRunner"/>
+            <class name="org.wso2.am.integration.cucumbertests.runners.migration.MigratedSharedScopesRunner"/>
+            <class name="org.wso2.am.integration.cucumbertests.runners.migration.MigratedAPIDefinitionRunner"/>
+            <class name="org.wso2.am.integration.cucumbertests.runners.migration.MigratedAPIUpdateRunner"/>
+            <class name="org.wso2.am.integration.cucumbertests.runners.migration.MigratedAPISearchRunner"/>
+            <class name="org.wso2.am.integration.cucumbertests.runners.migration.MigratedAPIVersioningRunner"/>
+            <class name="org.wso2.am.integration.cucumbertests.runners.migration.MigratedAPILifecycleRunner"/>
+            <class name="org.wso2.am.integration.cucumbertests.runners.migration.MigratedOASAPIRunner"/>
+            <class name="org.wso2.am.integration.cucumbertests.runners.migration.APIPoliciesRunner"/>
+            <class name="org.wso2.am.integration.cucumbertests.runners.migration.MigratedApplicationUpdateRunner"/>
+            <class name="org.wso2.am.integration.cucumbertests.runners.migration.MigratedApplicationSubscriptionRunner"/>
+            <class name="org.wso2.am.integration.cucumbertests.runners.migration.MigratedApplicationOauthKeysRunner"/>
+            <class name="org.wso2.am.integration.cucumbertests.runners.migration.APIProviderChangeRunner"/>
             <class name="org.wso2.am.integration.cucumbertests.runners.common.SystemShutdown"/>
         </classes>
     </test>
@@ -51,14 +51,14 @@
             <class name="org.wso2.am.integration.cucumbertests.runners.common.SystemShutdown"/>
         </classes>
     </test>
-<!--    <test name="LegacyApplicationTests">-->
-<!--        <classes>-->
-<!--            <class name="org.wso2.am.integration.cucumbertests.runners.common.LegacyApplicationSystemInitializationRunner"/>-->
-<!--            <class name="org.wso2.am.integration.cucumbertests.runners.common.TenantUserInitializationRunner"/>-->
-<!--            <class name="org.wso2.am.integration.cucumbertests.runners.common.MigratedTenantUserInitilizationRunner"/>-->
-<!--            <class name="org.wso2.am.integration.cucumbertests.runners.legacyApplications.CreateApplicationRunner"/>-->
-<!--            <class name="org.wso2.am.integration.cucumbertests.runners.migration.legacyApplications.LegacyMigratedApplicationRunner"/>-->
-<!--            <class name="org.wso2.am.integration.cucumbertests.runners.common.SystemShutdown"/>-->
-<!--        </classes>-->
-<!--    </test>-->
+    <test name="LegacyApplicationTests">
+        <classes>
+            <class name="org.wso2.am.integration.cucumbertests.runners.common.LegacyApplicationSystemInitializationRunner"/>
+            <class name="org.wso2.am.integration.cucumbertests.runners.common.TenantUserInitializationRunner"/>
+            <class name="org.wso2.am.integration.cucumbertests.runners.common.MigratedTenantUserInitilizationRunner"/>
+            <class name="org.wso2.am.integration.cucumbertests.runners.legacyApplications.CreateApplicationRunner"/>
+            <class name="org.wso2.am.integration.cucumbertests.runners.migration.legacyApplications.LegacyMigratedApplicationRunner"/>
+            <class name="org.wso2.am.integration.cucumbertests.runners.common.SystemShutdown"/>
+        </classes>
+    </test>
 </suite>
