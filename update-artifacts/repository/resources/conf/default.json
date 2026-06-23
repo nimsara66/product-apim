@@ -628,6 +628,7 @@
   "apim.basic_authenticator.max_wait_millis": "30000",
   "apim.mcp.enable": true,
   "apim.mcp.mcp_path_append_enabled": true,
+  "apim.mcp.enforce_auth_for_all_mcp_methods": false,
   "apim.mediation.enable_secure_xml_processing": true,
   "apim.devportal.mode": "HYBRID",
   "admin_service.deny_list": [
