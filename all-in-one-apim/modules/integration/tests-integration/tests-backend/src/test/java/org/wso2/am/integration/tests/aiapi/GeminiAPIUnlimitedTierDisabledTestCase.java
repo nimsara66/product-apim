@@ -45,12 +45,10 @@ import org.wso2.am.integration.test.utils.http.HTTPSClientUtils;
 import org.wso2.am.integration.test.utils.MockServerUtils;
 import org.wso2.carbon.automation.engine.annotations.ExecutionEnvironment;
 import org.wso2.carbon.automation.engine.annotations.SetEnvironment;
-import org.wso2.carbon.automation.engine.context.AutomationContext;
 import org.wso2.carbon.automation.engine.context.TestUserMode;
 import org.wso2.carbon.automation.test.utils.common.TestConfigurationProvider;
 import org.wso2.carbon.automation.test.utils.http.client.HttpResponse;
 import org.wso2.carbon.integration.common.admin.client.UserManagementClient;
-import org.wso2.carbon.integration.common.utils.mgt.ServerConfigurationManager;
 
 import java.io.File;
 import java.util.HashMap;
@@ -98,9 +96,6 @@ public class GeminiAPIUnlimitedTierDisabledTestCase extends APIMIntegrationBaseT
     private WireMockServer wireMockServer;
     private int endpointPort;
 
-    // Server Configuration Manager
-    private ServerConfigurationManager serverConfigurationManager;
-
     // File Configuration Constants
     private static final String GEMINI_RESPONSE_FILE_NAME = "gemini-response.json";
     private static final String GEMINI_PAYLOAD_FILE_NAME = "gemini-payload.json";
@@ -121,15 +116,9 @@ public class GeminiAPIUnlimitedTierDisabledTestCase extends APIMIntegrationBaseT
 
     @BeforeClass(alwaysRun = true)
     public void setEnvironment() throws Exception {
+        // The server is already restarted onto the enable_unlimited_tier=false deployment.toml by
+        // AccessControlAndUnlimitedTierRestartSetup (@BeforeTest, once per testng <test> block).
         super.init(userMode);
-
-        AutomationContext superTenantKeyManagerContext =
-                new AutomationContext(APIMIntegrationConstants.AM_PRODUCT_GROUP_NAME,
-                        APIMIntegrationConstants.AM_KEY_MANAGER_INSTANCE, TestUserMode.SUPER_TENANT_ADMIN);
-        serverConfigurationManager = new ServerConfigurationManager(superTenantKeyManagerContext);
-        serverConfigurationManager.applyConfiguration(new File(
-                getAMResourceLocation() + File.separator + "configFiles" + File.separator + "aiapis"
-                        + File.separator + "gemini110" + File.separator + "deployment.toml"));
 
         userManagementClient = new UserManagementClient(
                 keyManagerContext.getContextUrls().getBackEndUrl(),
@@ -236,12 +225,7 @@ public class GeminiAPIUnlimitedTierDisabledTestCase extends APIMIntegrationBaseT
                 log.warn("Error stopping WireMock server: " + e.getMessage());
             }
         }
-
-        // Restore server configuration for every factory instance, since setEnvironment()
-        // applies the deployment.toml for all instances regardless of user mode.
-        if (serverConfigurationManager != null) {
-            serverConfigurationManager.restoreToLastConfiguration();
-        }
+        // The shared deployment.toml is restored by AccessControlAndUnlimitedTierRestartSetup (@AfterTest), not here.
     }
 
     /**
