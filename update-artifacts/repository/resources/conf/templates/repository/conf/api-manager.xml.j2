@@ -121,7 +121,7 @@
         <OrgaizationSelectorLocalClaim>{{apim.organization_based_access_control.organization_selector_local_claim}}</OrgaizationSelectorLocalClaim>
     </OrganizationBasedAccessControl>
     {% endif %}
-    
+
     <!-- Primary/secondary login configuration for API Developer Portal. If user likes to keep two login attributes in a distributed setup, to login the API Developer Portal,
 		he should configure this section. Primary login doesn't have a claimUri associated with it. But secondary login, which is a claim attribute,
 		is associated with a claimuri.-->
@@ -424,6 +424,7 @@
     <MCP>
         <Enabled>{{apim.mcp.enable}}</Enabled>
         <MCPPathAppendEnabled>{{apim.mcp.mcp_path_append_enabled}}</MCPPathAppendEnabled>
+        <EnforceAuthForAllMCPMethods>{{apim.mcp.enforce_auth_for_all_mcp_methods}}</EnforceAuthForAllMCPMethods>
     </MCP>
 
     <!--
@@ -1626,7 +1627,7 @@
                 {% if apim.redis_config.pool_options.time_between_eviction_runs_millis is defined %}
                 <TimeBetweenEvictionRunsMillis>{{apim.redis_config.pool_options.time_between_eviction_runs_millis}}</TimeBetweenEvictionRunsMillis>
                 {% endif %}
-        
+
             {% for property_name,property_value in apim.redis_config.pool_options.items() %}
              <{{property_name}}>{{property_value}}</{{property_name}}>
             {% endfor %}
@@ -2163,7 +2164,7 @@
               <ConnectionAcquisitionTimeout>{{apim.aws_lambda.http_client.connection_acquisition_timeout}}</ConnectionAcquisitionTimeout>
           </HttpClient>
       </AWSLambdaConnector>
-      
+
       <Mediation>
         <EnableSecureXMLProcessing>{{apim.mediation.enable_secure_xml_processing}}</EnableSecureXMLProcessing>
       </Mediation>
