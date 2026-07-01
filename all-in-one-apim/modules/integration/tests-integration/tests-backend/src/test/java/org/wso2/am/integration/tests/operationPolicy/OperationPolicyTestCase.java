@@ -167,6 +167,26 @@ public class OperationPolicyTestCase extends APIManagerLifecycleBaseTest {
         policyMap.put("customCommonLogPolicy", newPolicyId);
     }
 
+    @Test(groups = {"wso2.am"}, description = "Add common operation policy with XML definition")
+    public void testAddNewCommonOperationPolicyWithXMLDefinition() throws Exception {
+
+        HttpResponse addPolicyResponse = addPolicy(null, "customCommonLogPolicyForXMLDefinitionTesting.json",
+                "customCommonLogPolicyForXMLDefinitionTesting.xml");
+
+        assertNotNull(addPolicyResponse, "Error adding operation policy customCommonLogPolicyForXMLDefinitionTesting");
+        assertEquals(addPolicyResponse.getResponseCode(), 201, "Response code mismatched");
+
+        OperationPolicyDataDTO policyDTO =
+                new Gson().fromJson(addPolicyResponse.getData(), OperationPolicyDataDTO.class);
+        String newPolicyId = policyDTO.getId();
+        assertNotNull(newPolicyId, "Policy Id is null");
+
+        Map<String, String> updatedCommonPolicyMap = restAPIPublisher.getAllCommonOperationPolicies();
+        Assert.assertNotNull(updatedCommonPolicyMap.get("customCommonLogPolicyForXMLDefinitionTesting"),
+                "Unable to find the newly added common policy");
+        policyMap.put("customCommonLogPolicyForXMLDefinitionTesting", newPolicyId);
+    }
+
     @Test(groups = {"wso2.am"}, description = "Exporting Sample Common API Policy", dependsOnMethods = "testAddNewCommonOperationPolicy")
     public void testCommonOperationPolicyExport() throws Exception {
 
@@ -424,6 +444,25 @@ public class OperationPolicyTestCase extends APIManagerLifecycleBaseTest {
         Map<String, String> apiSpecificPolicyMap = restAPIPublisher.getAllAPISpecificOperationPolicies(apiId);
         assertTrue(apiSpecificPolicyMap.size() > 0);
         policyMap.put("customAPISpecificLogPolicy", newPolicyId);
+    }
+
+    @Test(groups = {"wso2.am"}, description = "Add API specific operation policy with xml definition")
+    public void testAddAPISpecificOperationPolicyWithXMLDefinition() throws Exception {
+
+        HttpResponse addPolicyResponse =
+                addPolicy(apiId, "customAPISpecificLogPolicyForXMLDefinitionTesting.json",
+                        "customAPISpecificLogPolicyForXMLDefinitionTesting.xml");
+        assertNotNull(addPolicyResponse, "Error adding operation policy customAPISpecificLogPolicyForXMLDefinitionTesting");
+        assertEquals(addPolicyResponse.getResponseCode(), 201, "Response code mismatched");
+
+        OperationPolicyDataDTO policyDTO =
+                new Gson().fromJson(addPolicyResponse.getData(), OperationPolicyDataDTO.class);
+        String newPolicyId = policyDTO.getId();
+        assertNotNull(newPolicyId, "Policy Id is null");
+
+        Map<String, String> apiSpecificPolicyMap = restAPIPublisher.getAllAPISpecificOperationPolicies(apiId);
+        assertTrue(apiSpecificPolicyMap.size() > 1);
+        policyMap.put("customAPISpecificLogPolicyForXMLDefinitionTesting", newPolicyId);
     }
 
     @Test(groups = {"wso2.am"}, description = "Add another API specific operation policy with same name",
