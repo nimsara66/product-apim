@@ -344,8 +344,12 @@ public class GeminiAPIUnlimitedTierDisabledTestCase extends APIMIntegrationBaseT
         HttpResponse lifecycleResponse = restAPIPublisher.changeAPILifeCycleStatusToPublish(apiId, false);
         assertEquals(lifecycleResponse.getResponseCode(), HttpStatus.SC_OK, "Failed to publish API");
 
-        waitForAPIDeploymentSync(apidto.getProvider(), apidto.getName(), apidto.getVersion(),
-                APIMIntegrationConstants.IS_API_EXISTS);
+        // Confirm the revision is deployed via the Publisher REST API (revision deployment status) rather than the
+        // gateway APIStatusMonitor endpoint. Under the accessControlAndUnlimitedTier config this test runs with, the
+        // /APIStatusMonitor bypass ([[resource.access_control]] secure=false) is intentionally dropped, so a
+        // waitForAPIDeploymentSync poll would be rejected at the gateway OAuth layer (401) and always time out.
+        Assert.assertTrue(waitForAPIRevisionDeploymentSync(apiId, revisionUUID, restAPIPublisher, 120000L),
+                "Revision " + revisionUUID + " of API " + apiId + " was not deployed to the gateway in time");
         return apiId;
     }
 
