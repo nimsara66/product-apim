@@ -888,6 +888,7 @@
   "apim.aws_lambda.http_client.connection_timeout": "2",
   "apim.aws_lambda.http_client.socket_timeout": "30",
   "apim.aws_lambda.http_client.connection_acquisition_timeout": "30",
+  "apim.aws_lambda.enable_proxy_response_mapping": "false",
   "apim.datasource.name": "jdbc/WSO2AM_DB",
   "apim.datasource_sync_runtime_artifacts.name": "jdbc/WSO2AS_DB",
   "apim.gateway_type": "Regular",
