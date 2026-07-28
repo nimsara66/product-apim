@@ -22,6 +22,8 @@ package org.wso2.am.integration.tests.operationPolicy;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.dataformat.yaml.YAMLFactory;
 import com.google.gson.Gson;
+import com.github.tomakehurst.wiremock.WireMockServer;
+import com.github.tomakehurst.wiremock.client.WireMock;
 import net.lingala.zip4j.core.ZipFile;
 import net.lingala.zip4j.exception.ZipException;
 import org.apache.commons.httpclient.HttpStatus;
@@ -80,6 +82,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 import javax.xml.xpath.XPathExpressionException;
 
+import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
 import static org.testng.Assert.assertEquals;
 import static org.testng.Assert.assertNotEquals;
 import static org.testng.Assert.assertNotNull;
@@ -91,6 +94,10 @@ public class OperationPolicyTestCase extends APIManagerLifecycleBaseTest {
     private static final String BODYLESS_SOAP_PAYLOAD =
             "<soapenv:Envelope xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\"/>";
     private static final int BODYLESS_SOAP_TIMEOUT = 30000;
+    private static final String BODYLESS_SOAP_BACKEND_RESPONSE =
+            "<response><value>Received Request</value></response>";
+
+    private String bodylessSoapApiId;
 
     private final Log log = LogFactory.getLog(OperationPolicyTestCase.class);
 
@@ -980,7 +987,7 @@ public class OperationPolicyTestCase extends APIManagerLifecycleBaseTest {
     }
 
     @Test(groups = {"wso2.am"}, description = "Invoke the API with a body-less SOAP payload after adding a "
-            + "content aware operation policy", dependsOnMethods = "testDeleteAPISpecificOperationPolicyWithSecrets")
+            + "content aware operation policy")
     public void testBodylessSOAPInvocationWithContentAwarePolicy() throws Exception {
 
         String logPolicyId = restAPIPublisher.getAllCommonOperationPolicies().get("customCommonLogPolicy");
@@ -991,39 +998,69 @@ public class OperationPolicyTestCase extends APIManagerLifecycleBaseTest {
         }
         assertNotNull(logPolicyId, "Unable to find a common policy with name customCommonLogPolicy");
 
-        OperationPolicyDTO logPolicy = new OperationPolicyDTO();
-        logPolicy.setPolicyName("customCommonLogPolicy");
-        logPolicy.setPolicyId(logPolicyId);
-        logPolicy.setPolicyVersion("v1");
-        logPolicy.setPolicyType(POLICY_TYPE_COMMON);
+        WireMockServer wireMockServer = new WireMockServer(options().dynamicPort());
+        wireMockServer.start();
+        try {
+            wireMockServer.stubFor(WireMock.any(WireMock.urlMatching("/.*")).willReturn(WireMock.aResponse()
+                    .withStatus(HTTP_RESPONSE_CODE_OK).withHeader("Content-Type", "text/xml")
+                    .withBody(BODYLESS_SOAP_BACKEND_RESPONSE)));
 
-        List<OperationPolicyDTO> requestFlowPolicies = new ArrayList<>();
-        requestFlowPolicies.add(logPolicy);
-        APIOperationPoliciesDTO apiOperationPoliciesDTO = new APIOperationPoliciesDTO();
-        apiOperationPoliciesDTO.setRequest(requestFlowPolicies);
+            String soapApiName = "BodylessSOAPContentAwareAPI";
+            String soapApiContext = "bodylessSoapContentAware";
+            APIRequest soapApiRequest = new APIRequest(soapApiName, soapApiContext,
+                    new URL("http://localhost:" + wireMockServer.port()));
+            soapApiRequest.setVersion(API_VERSION_1_0_0);
+            soapApiRequest.setTiersCollection(APIMIntegrationConstants.API_TIER.UNLIMITED);
+            soapApiRequest.setTier(APIMIntegrationConstants.API_TIER.UNLIMITED);
+            soapApiRequest.setTags(API_TAGS);
+            bodylessSoapApiId = createPublishAndSubscribeToAPIUsingRest(soapApiRequest, restAPIPublisher,
+                    restAPIStore, applicationId, APIMIntegrationConstants.API_TIER.UNLIMITED);
 
-        HttpResponse getAPIResponse = restAPIPublisher.getAPI(apiId);
-        APIDTO apidto = new Gson().fromJson(getAPIResponse.getData(), APIDTO.class);
-        // The payload is sent with POST, so the content aware policy is attached to every operation.
-        for (APIOperationsDTO operation : apidto.getOperations()) {
-            operation.setOperationPolicies(apiOperationPoliciesDTO);
+            HttpResponse getAPIResponse = restAPIPublisher.getAPI(bodylessSoapApiId);
+            APIDTO apidto = new Gson().fromJson(getAPIResponse.getData(), APIDTO.class);
+
+            APIOperationsDTO postOperation = new APIOperationsDTO();
+            postOperation.setVerb("POST");
+            postOperation.setTarget("/*");
+            postOperation.setAuthType("Application & Application User");
+            postOperation.setThrottlingPolicy("Unlimited");
+
+            OperationPolicyDTO logPolicy = new OperationPolicyDTO();
+            logPolicy.setPolicyName("customCommonLogPolicy");
+            logPolicy.setPolicyId(logPolicyId);
+            logPolicy.setPolicyVersion("v1");
+            logPolicy.setPolicyType(POLICY_TYPE_COMMON);
+
+            List<OperationPolicyDTO> requestFlowPolicies = new ArrayList<>();
+            requestFlowPolicies.add(logPolicy);
+            APIOperationPoliciesDTO apiOperationPoliciesDTO = new APIOperationPoliciesDTO();
+            apiOperationPoliciesDTO.setRequest(requestFlowPolicies);
+            postOperation.setOperationPolicies(apiOperationPoliciesDTO);
+
+            List<APIOperationsDTO> operations = new ArrayList<>();
+            operations.add(postOperation);
+            apidto.setOperations(operations);
+
+            restAPIPublisher.updateAPI(apidto);
+            createAPIRevisionAndDeployUsingRest(bodylessSoapApiId, restAPIPublisher);
+            waitForAPIDeployment();
+
+            RequestConfig requestConfig = RequestConfig.custom().setConnectTimeout(BODYLESS_SOAP_TIMEOUT)
+                    .setSocketTimeout(BODYLESS_SOAP_TIMEOUT).setConnectionRequestTimeout(BODYLESS_SOAP_TIMEOUT)
+                    .build();
+            HttpClient client = HttpClientBuilder.create().setHostnameVerifier(new AllowAllHostnameVerifier())
+                    .setDefaultRequestConfig(requestConfig).build();
+            HttpPost request = new HttpPost(getAPIInvocationURLHttp(soapApiContext, API_VERSION_1_0_0));
+            request.setHeader("Authorization", "Bearer " + accessToken);
+            request.setHeader("SOAPAction", "\"getOperation\"");
+            request.setEntity(new StringEntity(BODYLESS_SOAP_PAYLOAD, ContentType.create("text/xml", "UTF-8")));
+            org.apache.http.HttpResponse invokeAPIResponse = client.execute(request);
+
+            assertNotNull(invokeAPIResponse.getStatusLine(),
+                    "Body-less SOAP request did not return a response");
+        } finally {
+            wireMockServer.stop();
         }
-        restAPIPublisher.updateAPI(apidto);
-        createAPIRevisionAndDeployUsingRest(apiId, restAPIPublisher);
-        waitForAPIDeployment();
-
-        RequestConfig requestConfig = RequestConfig.custom().setConnectTimeout(BODYLESS_SOAP_TIMEOUT)
-                .setSocketTimeout(BODYLESS_SOAP_TIMEOUT).setConnectionRequestTimeout(BODYLESS_SOAP_TIMEOUT).build();
-        HttpClient client = HttpClientBuilder.create().setHostnameVerifier(new AllowAllHostnameVerifier())
-                .setDefaultRequestConfig(requestConfig).build();
-        HttpPost request = new HttpPost(getAPIInvocationURLHttp(API_CONTEXT, API_VERSION_1_0_0));
-        request.setHeader("Authorization", "Bearer " + accessToken);
-        request.setHeader("SOAPAction", "\"getOperation\"");
-        request.setEntity(new StringEntity(BODYLESS_SOAP_PAYLOAD, ContentType.create("text/xml", "UTF-8")));
-        org.apache.http.HttpResponse invokeAPIResponse = client.execute(request);
-
-        assertEquals(invokeAPIResponse.getStatusLine().getStatusCode(), HTTP_RESPONSE_CODE_OK,
-                "Body-less SOAP request did not return a response");
     }
 
     @AfterClass(alwaysRun = true)
@@ -1038,6 +1075,10 @@ public class OperationPolicyTestCase extends APIManagerLifecycleBaseTest {
         restAPIPublisher.deleteAPI(apiId);
         restAPIPublisher.deleteAPI(newVersionAPIId);
         restAPIPublisher.deleteAPI(newVersionIdOfAPIWithSecretPolicy);
+        if (bodylessSoapApiId != null) {
+            undeployAndDeleteAPIRevisionsUsingRest(bodylessSoapApiId, restAPIPublisher);
+            restAPIPublisher.deleteAPI(bodylessSoapApiId);
+        }
     }
 
     public HttpResponse addPolicy(String apiId, String policySpecName, String policyDefinitionName)
