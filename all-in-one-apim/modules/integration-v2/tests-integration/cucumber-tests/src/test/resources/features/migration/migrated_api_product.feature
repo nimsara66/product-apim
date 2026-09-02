@@ -96,15 +96,19 @@ Feature: Migrated API Products
     When I invoke the API resource at path "/adp-api-product/1.0.0/customers/123" with method "GET" using access token "<generatedAccessToken>" and payload ""
     Then The response status code should be 200
 
-    # Step 6: Undeploy an existing API revision
+    # Step 6: Invoke api product without the version, as the migrated product is the default version
+    When I invoke the API resource at path "/adp-api-product/customers/123" with method "GET" using access token "<generatedAccessToken>" and payload ""
+    Then The response status code should be 200
+
+    # Step 7: Undeploy an existing API revision
     When I undeploy revision "revisionId" of "api-products" resource "apiProductId"
     And I wait until the response status code is 201
 
-    # Step 7: Restore a previous revision to make it the current working copy
+    # Step 8: Restore a previous revision to make it the current working copy
     When I restore a previous revision "revisionId" of "api-products" resource "apiProductId"
     And I wait until the response status code is 201
 
-    # Step 8: Delete an unused or old revision, created revision
+    # Step 9: Delete an unused or old revision, created revision
     When I Delete the "api-products" resource revision with "revisionId" for "apiProductId"
     And I wait until the response status code is 200
 
