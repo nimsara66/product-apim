@@ -479,6 +479,7 @@
             <class name="org.wso2.am.integration.tests.crossSubscription.CrossTenantSubscriptionTestSuite"/>
             <class name="org.wso2.am.integration.tests.crossSubscription.CrossTenantSubscriptionTestCase"/>
             <!--<class name="org.wso2.am.integration.tests.crossSubscription.CrossTenantSubscriptionUpdateTestCase"/>-->
+            <class name="org.wso2.am.integration.tests.crossSubscription.CrossTenantSubscriptionAvailabilityTestCase"/>
         </classes>
     </test>
 
