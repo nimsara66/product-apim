@@ -31,6 +31,7 @@
             <class name="org.wso2.am.integration.tests.api.lifecycle.PluggableVersioningStrategyTestCase"/>
             <class name="org.wso2.am.integration.tests.jwt.MicroGWJWTRevocationTestCase"/>
             <class name="org.wso2.am.integration.tests.jwt.JWTRevocationTestCase"/>
+            <class name="org.wso2.am.integration.tests.jwt.TenantJWTRevocationTestCase"/>
             <class name="org.wso2.am.integration.tests.oas.OASTestCase"/>
             <class name="org.wso2.am.integration.tests.api.revision.APIRevisionTestCase"/>
             <class name="org.wso2.am.integration.tests.api.APICreationTestCase"/>
@@ -68,6 +69,7 @@
             <class name="org.wso2.am.integration.tests.apimGovernance.PolicyMgtTestCase"/>
             <class name="org.wso2.am.integration.tests.apimGovernance.APIComplianceTestCase"/>
             <class name="org.wso2.am.integration.tests.apimGovernance.MCPComplianceTestCase"/>
+            <class name="org.wso2.am.integration.tests.apimGovernance.GovernanceOrganizationBindingTestCase"/>
         </classes>
     </test>
 
@@ -133,6 +135,7 @@
             <class name="org.wso2.am.integration.tests.operationPolicy.OperationPolicyTestCase"/>
             <class name="org.wso2.am.integration.tests.other.APICreationForTenantsTestCase" />
             <class name="org.wso2.am.integration.tests.operationPolicy.JWTClaimBasedAccessValidatorPolicyTestCase"/>
+            <class name="org.wso2.am.integration.tests.gatewayPolicy.GatewayPolicyTenantTestCase"/>
         </classes>
     </test>
 
@@ -155,8 +158,11 @@
             <class name="org.wso2.am.integration.tests.comments.PublisherCommentTest"/>
             <class name="org.wso2.am.integration.tests.token.TokenAPITestCase"/>
             <class name="org.wso2.am.integration.tests.token.OpenIDTokenAPITestCase"/>
+            <class name="org.wso2.am.integration.tests.token.CrossTenantIntrospectionTestCase"/>
             <class name="org.wso2.am.integration.tests.other.APIScopeTestCase"/>
             <class name="org.wso2.am.integration.tests.restapi.GatewayRestAPITestCase"/>
+            <class name="org.wso2.am.integration.tests.restapi.GatewayRestApiTenantScopeTestCase"/>
+            <class name="org.wso2.am.integration.tests.dcr.DcrOwnerBindingTestCase"/>
             <class name="org.wso2.am.integration.tests.restapi.ServiceCatalogRestAPITestCase"/>
             <class name="org.wso2.am.integration.tests.other.AllowedScopesTestCase"/>
             <class name="org.wso2.am.integration.tests.other.AllowedScopesTestWithCorsDisabled"/>
@@ -318,6 +324,8 @@
         <parameter name="group" value="group1"/>
         <classes>
             <class name="org.wso2.am.integration.tests.other.APIDenyPolicyTestCase"/>
+            <class name="org.wso2.am.integration.tests.throttling.BlockConditionEnforcementTestCase"/>
+            <class name="org.wso2.am.integration.tests.throttling.CustomPolicyKeyTemplateEnforcementTestCase"/>
             <class name="org.wso2.am.integration.tests.restapi.admin.throttlingpolicy.ApplicationThrottlingPolicyTestCase"/>
             <class name="org.wso2.am.integration.tests.restapi.admin.throttlingpolicy.SubscriptionThrottlingPolicyTestCase"/>
             <class name="org.wso2.am.integration.tests.restapi.admin.throttlingpolicy.CustomThrottlingPolicyTestCase"/>
@@ -470,6 +478,7 @@
             <class name="org.wso2.am.integration.tests.logging.APILoggingTest"/>
             <!--<class name="org.wso2.am.integration.tests.logging.CorrelationLoggingTest"/>-->
             <class name="org.wso2.am.integration.tests.logging.RemoteLoggingAppenderTest"/>
+            <class name="org.wso2.am.integration.tests.devops.TenantApiLoggingTestCase"/>
         </classes>
     </test>
 
@@ -478,8 +487,17 @@
         <classes>
             <class name="org.wso2.am.integration.tests.crossSubscription.CrossTenantSubscriptionTestSuite"/>
             <class name="org.wso2.am.integration.tests.crossSubscription.CrossTenantSubscriptionTestCase"/>
+            <class name="org.wso2.am.integration.tests.crossSubscription.CrossTenantRestrictedVisibilityTestCase"/>
             <!--<class name="org.wso2.am.integration.tests.crossSubscription.CrossTenantSubscriptionUpdateTestCase"/>-->
             <class name="org.wso2.am.integration.tests.crossSubscription.CrossTenantSubscriptionAvailabilityTestCase"/>
+        </classes>
+    </test>
+
+    <test name="apim-opaque-token-tenant-scenario" preserve-order="true" parallel="false" group-by-instances="true">
+        <parameter name="group" value="group2"/>
+        <classes>
+            <class name="org.wso2.am.integration.tests.token.TokenPersistenceTestSuite"/>
+            <class name="org.wso2.am.integration.tests.token.OpaqueTokenTenantRestApiTestCase"/>
         </classes>
     </test>
 
@@ -527,6 +545,8 @@
         <parameter name="group" value="group2"/>
         <classes>
             <class name="org.wso2.am.integration.tests.application.ApplicationBlockSubscriptionTestCase"/>
+            <class name="org.wso2.am.integration.tests.other.SelfRegistrationUsernameValidationTestCase"/>
+            <class name="org.wso2.am.integration.tests.admin.OAuthAdminServiceOwnTenantTestCase"/>
         </classes>
     </test>
     <!--<test name="apim-websocket-invocation-tests" preserve-order="true" parallel="false" group-by-instances="true">
