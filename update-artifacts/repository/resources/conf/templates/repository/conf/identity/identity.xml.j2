@@ -2941,6 +2941,12 @@
         </OverwriteDispatch>
     </TenantContextsToRewrite>
 
+    {% if authentication.enable_context_rewrite_dispatch_validation is defined %}
+    <!-- Binds the context-rewrite valve dispatch to the authorization decided on the inbound URI.
+         Enabled by default; set to false only to revert to the legacy dispatch behaviour. -->
+    <EnableContextRewriteDispatchValidation>{{authentication.enable_context_rewrite_dispatch_validation}}</EnableContextRewriteDispatchValidation>
+    {% endif %}
+
     <OrgContextsToRewrite>
         <WebApp>
         {% for organization_context in organization_context.rewrite %}
