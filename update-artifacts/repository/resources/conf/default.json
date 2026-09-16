@@ -183,6 +183,7 @@
   "synapse_properties.\u0027synapse.main.xml.location\u0027": "repository/resources/apim-synapse-config/main.xml",
   "synapse_properties.\u0027synapse.fault.xml.location\u0027": "repository/resources/apim-synapse-config/fault.xml",
   "synapse_properties.\u0027synapse.registry.xml.location\u0027": "repository/resources/apim-synapse-config/registry.xml",
+  "synapse_properties.\u0027synapse.script.mediator.allowed.languages\u0027": "js,rhinoJs",
   "synapse_properties.\u0027synapse.script.mediator.default.engine\u0027": "rhinoJs",
   "synapse_properties.\u0027limit_java_class_access_in_scripts.enable\u0027": true,
   "synapse_properties.\u0027limit_java_class_access_in_scripts.list_type\u0027": "ALLOW_LIST",
