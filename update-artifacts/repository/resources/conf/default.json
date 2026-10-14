@@ -9,6 +9,17 @@
   "server.send_stacktrace_details_with_faults": false,
   "server.drill_down_to_root_cause_for_fault_reason": false,
   "identity.data_source": "jdbc/WSO2AM_DB",
+  "user_store_mgt.connection_url_validation.default_allowed_properties": [
+    "CREATE",
+    "IFEXISTS",
+    "DB_CLOSE_ON_EXIT",
+    "DB_CLOSE_DELAY",
+    "AUTO_RECONNECT",
+    "NETWORK_TIMEOUT",
+    "LOCK_TIMEOUT",
+    "QUERY_TIMEOUT",
+    "MODE"
+  ],
   "database.apim_db.url": "jdbc:h2:./repository/database/WSO2AM_DB;DB_CLOSE_ON_EXIT\u003dFALSE;LOCK_TIMEOUT\u003d60000",
   "database.apim_db.driver": "org.h2.Driver",
   "database.mb.store_db.url": "jdbc:h2:./repository/database/WSO2MB_DB;DB_CLOSE_ON_EXIT\u003dFALSE;LOCK_TIMEOUT\u003d60000;IFEXISTS\u003dTRUE;DB_CLOSE_DELAY\u003d-1",
