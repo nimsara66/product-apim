@@ -31,6 +31,7 @@ import org.wso2.am.integration.clients.gateway.api.v2.dto.APIInfoDTO;
 import org.wso2.am.integration.clients.publisher.api.ApiClient;
 import org.wso2.am.integration.clients.publisher.api.ApiException;
 import org.wso2.am.integration.clients.publisher.api.ApiResponse;
+import org.wso2.am.integration.clients.publisher.api.Pair;
 import org.wso2.am.integration.clients.publisher.api.v1.AiServiceProviderApi;
 import org.wso2.am.integration.clients.publisher.api.v1.AiServiceProvidersApi;
 import org.wso2.am.integration.clients.publisher.api.v1.ApIsApi;
@@ -128,6 +129,7 @@ import org.wso2.am.integration.test.Constants;
 import org.wso2.am.integration.test.utils.APIManagerIntegrationTestException;
 import org.wso2.am.integration.test.utils.base.APIMIntegrationConstants;
 import org.wso2.am.integration.test.utils.bean.*;
+import org.wso2.am.integration.test.utils.http.HTTPSClientUtils;
 import org.wso2.carbon.automation.test.utils.http.client.HttpResponse;
 import java.io.File;
 import java.io.IOException;
@@ -216,7 +218,8 @@ public class RestAPIPublisherImpl {
                                 "apim:pub_alert_manage apim:shared_scope_manage apim:api_generate_key apim:comment_view " +
                                 "apim:comment_write apim:common_operation_policy_view apim:common_operation_policy_manage " +
                                 "apim:policies_import_export apim:gateway_policy_view apim:gateway_policy_manage " +
-                                "apim:subscription_manage apim:llm_provider_read apim:mcp_server_create " +                                 "apim:mcp_server_manage",
+                                "apim:subscription_manage apim:llm_provider_read apim:mcp_server_create " +
+                                "apim:mcp_server_manage apim:api_product_import_export",
                         appName, callBackURL, tokenScope, appOwner, grantType, dcrURL, username, password, tenantDomain, tokenURL);
 
         apiPublisherClient.addDefaultHeader("Authorization", "Bearer " + accessToken);
@@ -1724,6 +1727,84 @@ public class RestAPIPublisherImpl {
         return apiResponse.getData();
     }
 
+    /**
+     * Retrieve up to the given number of API Products available for the user in Publisher.
+     *
+     * @param limit Maximum number of API Products to return
+     * @return The list of API Products
+     * @throws ApiException If the API Products cannot be retrieved
+     */
+    public APIProductListDTO getAllApiProducts(int limit) throws ApiException {
+
+        ApiResponse<APIProductListDTO> apiResponse =
+                apiProductsApi.getAllAPIProductsWithHttpInfo(limit, 0, null, null, null);
+        Assert.assertEquals(apiResponse.getStatusCode(), HttpStatus.SC_OK);
+        return apiResponse.getData();
+    }
+
+    /**
+     * Retrieve up to the given number of APIs available for the user in Publisher.
+     *
+     * @param limit Maximum number of APIs to return
+     * @return The list of APIs
+     * @throws ApiException If the APIs cannot be retrieved
+     */
+    public APIListDTO getAllAPIs(int limit) throws ApiException {
+
+        ApiResponse<APIListDTO> apiResponse = apIsApi.getAllAPIsWithHttpInfo(limit, 0, null, null, null, null,
+                null, null, null);
+        Assert.assertEquals(apiResponse.getStatusCode(), HttpStatus.SC_OK);
+        return apiResponse.getData();
+    }
+
+    /**
+     * Export the working copy of an API Product as a zip archive.
+     *
+     * @param name         Name of the API Product
+     * @param version      Version of the API Product
+     * @param providerName Provider of the API Product
+     * @param format       Format of the exported files (JSON or YAML)
+     * @return Exported zip archive
+     * @throws ApiException If the export fails
+     */
+    public File exportAPIProduct(String name, String version, String providerName, String format)
+            throws ApiException {
+
+        // The generated client accepts JSON, and then the server returns the path of the archive on the server
+        // instead of the archive, so ask for the zip only.
+        List<Pair> queryParams = new ArrayList<>();
+        queryParams.addAll(apiPublisherClient.parameterToPair("name", name));
+        queryParams.addAll(apiPublisherClient.parameterToPair("version", version));
+        queryParams.addAll(apiPublisherClient.parameterToPair("providerName", providerName));
+        queryParams.addAll(apiPublisherClient.parameterToPair("format", format));
+        queryParams.addAll(apiPublisherClient.parameterToPair("preserveStatus", false));
+        queryParams.addAll(apiPublisherClient.parameterToPair("latestRevision", false));
+        Map<String, String> headerParams = new HashMap<>();
+        headerParams.put("Accept", "application/zip");
+        okhttp3.Call call = apiPublisherClient.buildCall("/api-products/export", "GET", queryParams,
+                new ArrayList<>(), null, headerParams, new HashMap<>(), new HashMap<>(),
+                new String[]{"OAuth2Security"}, null);
+        ApiResponse<File> apiResponse = apiPublisherClient.execute(call, File.class);
+        Assert.assertEquals(apiResponse.getStatusCode(), HttpStatus.SC_OK);
+        return apiResponse.getData();
+    }
+
+    /**
+     * Import an API Product from a zip archive, without importing or updating its dependent APIs.
+     *
+     * @param file                Zip archive of the API Product
+     * @param preserveProvider    Whether to keep the provider in the archive
+     * @param overwriteAPIProduct Whether to update an existing API Product
+     * @return Response of the import
+     * @throws ApiException If the import fails
+     */
+    public ApiResponse<Void> importAPIProduct(File file, Boolean preserveProvider, Boolean overwriteAPIProduct)
+            throws ApiException {
+
+        return importExportApi.importAPIProductWithHttpInfo(file, preserveProvider, false, false,
+                overwriteAPIProduct, false);
+    }
+
     public APIProductDTO getApiProduct(String apiProductId) throws ApiException {
 
         ApiResponse<APIProductDTO> apiResponse =
@@ -2015,7 +2096,7 @@ public class RestAPIPublisherImpl {
         }
         APIInfoDTO apiInfo = restAPIGateway.getAPIInfo(apiUUID);
         if (apiInfo != null) {
-            if (context.startsWith("/{version}")) {
+            if (context.contains("{version}")) {
                 Assert.assertEquals(apiInfo.getContext(), context.replace("{version}", version));
             } else {
                 Assert.assertEquals(apiInfo.getContext(), context.concat("/").concat(version));
@@ -2047,7 +2128,7 @@ public class RestAPIPublisherImpl {
             }
             apiInfo = restAPIGateway.getAPIInfo(apiUUID);
             if (apiInfo != null) {
-                if (context.startsWith("/{version}")) {
+                if (context.contains("{version}")) {
                     Assert.assertEquals(apiInfo.getContext(), context.replace("{version}", version));
                 } else {
                     Assert.assertEquals(apiInfo.getContext(), context.concat("/").concat(version));
@@ -2554,6 +2635,24 @@ public class RestAPIPublisherImpl {
     public ApiResponse<APIProductDTO> updateAPIProduct(APIProductDTO apiProductDTO) throws ApiException {
 
         return apiProductsApi.updateAPIProductWithHttpInfo(apiProductDTO.getId(), apiProductDTO, null);
+    }
+
+    /**
+     * Update an API Product with a raw JSON body. The generated client leaves null fields out of the request, so this
+     * is for bodies it can't send, such as a field set to JSON null.
+     *
+     * @param apiProductId UUID of the API Product
+     * @param json         Request body
+     * @return Response of the update
+     * @throws IOException If the request fails
+     */
+    public HttpResponse updateAPIProduct(String apiProductId, String json) throws IOException {
+
+        Map<String, String> headers = new HashMap<>();
+        headers.put("Authorization", "Bearer " + accessToken);
+        headers.put("Content-Type", "application/json");
+        return HTTPSClientUtils.doPut(apiPublisherClient.getBasePath() + "/api-products/" + apiProductId, headers,
+                json);
     }
 
     public CertificatesDTO getEndpointCertificiates(String endpoint, String alias) throws ApiException {
