@@ -26,6 +26,7 @@ import org.apache.commons.io.IOUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.apache.http.HttpStatus;
+import org.json.JSONArray;
 import org.json.JSONObject;
 import org.testng.Assert;
 import org.wso2.am.integration.clients.gateway.api.v2.dto.URLMappingDTO;
@@ -61,6 +62,8 @@ import java.nio.file.Path;
 import java.util.*;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -73,6 +76,13 @@ public class ApiProductTestHelper {
 
     public static final String AUTH_TYPE_SECURED = "Application & Application User";
     public static final String AUTH_TYPE_NONE = "None";
+    /** Gateway error code of a request with an invalid username, password or token. */
+    public static final String INVALID_CREDENTIALS = "900901";
+    /** Gateway error code of a request without credentials to a secured resource. */
+    public static final String MISSING_CREDENTIALS = "900902";
+    /** Gateway error code of a token without a scope the resource needs. */
+    public static final String INVALID_SCOPE = "900910";
+    private static final Pattern ERROR_CODE = Pattern.compile("\"code\"\\s*:\\s*\"?(\\d+)|<(?:\\w+:)?code>(\\d+)<");
     private static final Log log = LogFactory.getLog(ApiProductTestHelper.class);
     private static final int LIST_LIMIT = 1000;
     private static final long WAIT_TIMEOUT_MILLIS = 60000;
@@ -816,6 +826,53 @@ public class ApiProductTestHelper {
         HttpResponse response = waitForInvocationStatus(url, headers, expectedStatus);
         Assert.assertEquals(response.getResponseCode(), expectedStatus,
                 "Unexpected response from " + url + ": " + response.getData());
+    }
+
+    /**
+     * Assert that a resource returns the expected error status and error code, waiting until it returns the status
+     * or until the wait times out.
+     *
+     * @param url            Resource URL
+     * @param headers        Request headers
+     * @param expectedStatus Expected HTTP status code
+     * @param expectedCode   Expected error code, for example {@link #MISSING_CREDENTIALS}
+     */
+    public static void assertInvocationError(String url, Map<String, String> headers, int expectedStatus,
+                                             String expectedCode) throws IOException, InterruptedException {
+
+        HttpResponse response = waitForInvocationStatus(url, headers, expectedStatus);
+        Assert.assertEquals(response.getResponseCode(), expectedStatus,
+                "Unexpected response from " + url + ": " + response.getData());
+        Assert.assertEquals(getErrorCode(response.getData()), expectedCode,
+                "Unexpected error from " + url + ": " + response.getData());
+    }
+
+    /**
+     * Get the error code of an error response of the Gateway or a REST API. The Gateway responds in JSON or XML.
+     *
+     * @param body Response body
+     * @return The error code, or null if the body has none
+     */
+    public static String getErrorCode(String body) {
+
+        Matcher matcher = ERROR_CODE.matcher(body == null ? "" : body);
+        if (!matcher.find()) {
+            return null;
+        }
+        return matcher.group(1) != null ? matcher.group(1) : matcher.group(2);
+    }
+
+    /**
+     * Get the code of the first error of a validation error response of a REST API, for example 400_version for an
+     * invalid version.
+     *
+     * @param body Response body
+     * @return The code, or null if the body has no errors
+     */
+    public static String getValidationErrorCode(String body) {
+
+        JSONArray errors = new JSONObject(body).optJSONArray("error");
+        return errors == null || errors.length() == 0 ? null : errors.getJSONObject(0).optString("code", null);
     }
 
     /**

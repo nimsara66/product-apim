@@ -35,6 +35,7 @@ import org.wso2.am.integration.clients.gateway.api.v2.dto.URLMappingDTO;
 import org.wso2.am.integration.clients.publisher.api.v1.dto.APIDTO;
 import org.wso2.am.integration.clients.publisher.api.v1.dto.APIOperationsDTO;
 import org.wso2.am.integration.clients.publisher.api.v1.dto.APIProductDTO;
+import org.wso2.am.integration.clients.publisher.api.v1.dto.APIRevisionDTO;
 import org.wso2.am.integration.clients.publisher.api.v1.dto.APIScopeDTO;
 import org.wso2.am.integration.clients.publisher.api.v1.dto.ProductAPIDTO;
 import org.wso2.am.integration.clients.publisher.api.v1.dto.ScopeDTO;
@@ -63,6 +64,10 @@ import java.util.Set;
 
 import static org.wso2.am.integration.test.impl.ApiProductTestHelper.AUTH_TYPE_NONE;
 import static org.wso2.am.integration.test.impl.ApiProductTestHelper.AUTH_TYPE_SECURED;
+import static org.wso2.am.integration.test.impl.ApiProductTestHelper.INVALID_CREDENTIALS;
+import static org.wso2.am.integration.test.impl.ApiProductTestHelper.INVALID_SCOPE;
+import static org.wso2.am.integration.test.impl.ApiProductTestHelper.MISSING_CREDENTIALS;
+import static org.wso2.am.integration.test.impl.ApiProductTestHelper.assertInvocationError;
 import static org.wso2.am.integration.test.impl.ApiProductTestHelper.assertInvocationStatus;
 import static org.wso2.am.integration.test.impl.ApiProductTestHelper.createOperation;
 import static org.wso2.am.integration.test.impl.ApiProductTestHelper.getURLMappings;
@@ -246,6 +251,13 @@ public class APIProductRevisionResourcesTestCase extends APIMIntegrationBaseTest
         HttpResponse restoreResponse = restAPIPublisher.restoreAPIProductRevision(productId, stateARevisionId);
         Assert.assertEquals(restoreResponse.getResponseCode(), HttpStatus.SC_CREATED);
         // A restore changes only the working copy. The deployed revision stays state B.
+        List<String> deployedRevisions = new ArrayList<>();
+        for (APIRevisionDTO revision : restAPIPublisher.apiProductRevisionsApi
+                .getAPIProductRevisions(productId, "deployed:true").getList()) {
+            deployedRevisions.add(revision.getId());
+        }
+        Assert.assertEquals(deployedRevisions, Collections.singletonList(stateBRevisionId),
+                "Deployed revisions after the restore");
         assertProductEnforcesState(true);
 
         apiProductTestHelper.createAndDeployAPIProductRevision(productId);
@@ -263,10 +275,12 @@ public class APIProductRevisionResourcesTestCase extends APIMIntegrationBaseTest
             Assert.assertEquals(toSet(urlMapping.getScopes()), toSet(operation.getValue().getScopes()),
                     "Scopes of " + operation.getKey());
         }
-        assertInvocationStatus(productUrl(PRODUCT_CONTEXT, "/open"), new HashMap<>(),
-                isNone(urlMappings.get("GET /open")) ? HttpStatus.SC_OK : HttpStatus.SC_UNAUTHORIZED);
-        assertInvocationStatus(productUrl(PRODUCT_CONTEXT, "/secure"), new HashMap<>(),
-                isNone(urlMappings.get("GET /secure")) ? HttpStatus.SC_OK : HttpStatus.SC_UNAUTHORIZED);
+        assertInvocation(productUrl(PRODUCT_CONTEXT, "/open"), new HashMap<>(),
+                isNone(urlMappings.get("GET /open")) ? HttpStatus.SC_OK : HttpStatus.SC_UNAUTHORIZED,
+                MISSING_CREDENTIALS);
+        assertInvocation(productUrl(PRODUCT_CONTEXT, "/secure"), new HashMap<>(),
+                isNone(urlMappings.get("GET /secure")) ? HttpStatus.SC_OK : HttpStatus.SC_UNAUTHORIZED,
+                MISSING_CREDENTIALS);
     }
 
     @Test(groups = {"wso2.am"}, description = "Resources removed from an API Product aren't served by a revision "
@@ -284,7 +298,8 @@ public class APIProductRevisionResourcesTestCase extends APIMIntegrationBaseTest
 
         assertGatewayResources("/a", "/b", "/d");
         assertInvocationStatus(productUrl(RESOURCE_PRODUCT_CONTEXT, "/d"), bearer(token), HttpStatus.SC_OK);
-        assertInvocationStatus(productUrl(RESOURCE_PRODUCT_CONTEXT, "/d"), new HashMap<>(), HttpStatus.SC_UNAUTHORIZED);
+        assertInvocationError(productUrl(RESOURCE_PRODUCT_CONTEXT, "/d"), new HashMap<>(), HttpStatus.SC_UNAUTHORIZED,
+                MISSING_CREDENTIALS);
         assertInvocationStatus(productUrl(RESOURCE_PRODUCT_CONTEXT, "/c"), bearer(token), HttpStatus.SC_NOT_FOUND);
     }
 
@@ -321,7 +336,8 @@ public class APIProductRevisionResourcesTestCase extends APIMIntegrationBaseTest
         Assert.assertTrue(isNone(urlMappings.get("GET /c")), "/c still has the security of an older revision");
         Assert.assertFalse(isNone(urlMappings.get("GET /d")));
         assertInvocationStatus(productUrl(RESOURCE_PRODUCT_CONTEXT, "/c"), new HashMap<>(), HttpStatus.SC_OK);
-        assertInvocationStatus(productUrl(RESOURCE_PRODUCT_CONTEXT, "/d"), new HashMap<>(), HttpStatus.SC_UNAUTHORIZED);
+        assertInvocationError(productUrl(RESOURCE_PRODUCT_CONTEXT, "/d"), new HashMap<>(), HttpStatus.SC_UNAUTHORIZED,
+                MISSING_CREDENTIALS);
     }
 
     @Test(groups = {"wso2.am"}, description = "Undeploying an API Product removes its secured and unauthenticated "
@@ -337,7 +353,7 @@ public class APIProductRevisionResourcesTestCase extends APIMIntegrationBaseTest
         // Gateway, and 404 once it isn't.
         String apiRevisionId = apiProductTestHelper.createAndDeployAPIRevision(resourceApi.getId());
         String api = productUrl(RESOURCE_API_CONTEXT, "/a");
-        assertInvocationStatus(api, new HashMap<>(), HttpStatus.SC_UNAUTHORIZED);
+        assertInvocationError(api, new HashMap<>(), HttpStatus.SC_UNAUTHORIZED, MISSING_CREDENTIALS);
 
         apiProductTestHelper.undeployAPIProductRevision(resourceProductId, resourceRevision3Id);
         Assert.assertNull(waitForGatewayAPIInfo(restAPIGateway, resourceProductId, Objects::isNull),
@@ -345,7 +361,7 @@ public class APIProductRevisionResourcesTestCase extends APIMIntegrationBaseTest
         assertInvocationStatus(secured, token, HttpStatus.SC_NOT_FOUND);
         assertInvocationStatus(open, new HashMap<>(), HttpStatus.SC_NOT_FOUND);
         // Undeploying the API Product leaves its API on the Gateway.
-        assertInvocationStatus(api, new HashMap<>(), HttpStatus.SC_UNAUTHORIZED);
+        assertInvocationError(api, new HashMap<>(), HttpStatus.SC_UNAUTHORIZED, MISSING_CREDENTIALS);
 
         apiProductTestHelper.deployAPIProductRevision(resourceProductId, resourceRevision3Id);
         assertInvocationStatus(secured, token, HttpStatus.SC_OK);
@@ -406,16 +422,35 @@ public class APIProductRevisionResourcesTestCase extends APIMIntegrationBaseTest
         String open = productUrl(PRODUCT_CONTEXT, "/open");
         String secure = productUrl(PRODUCT_CONTEXT, "/secure");
         Map<String, String> wrongPassword = basicAuth(user.getUserName(), WRONG_PASSWORD);
-        assertInvocationStatus(scoped, bearer(getAccessToken(SCOPE_A)),
-                stateB ? HttpStatus.SC_FORBIDDEN : HttpStatus.SC_OK);
-        assertInvocationStatus(scoped, bearer(getAccessToken(SCOPE_B)),
-                stateB ? HttpStatus.SC_OK : HttpStatus.SC_FORBIDDEN);
-        assertInvocationStatus(scoped, bearer(getAccessToken(null)), HttpStatus.SC_FORBIDDEN);
-        assertInvocationStatus(open, new HashMap<>(), stateB ? HttpStatus.SC_OK : HttpStatus.SC_UNAUTHORIZED);
-        assertInvocationStatus(secure, new HashMap<>(), stateB ? HttpStatus.SC_UNAUTHORIZED : HttpStatus.SC_OK);
-        assertInvocationStatus(open, wrongPassword, stateB ? HttpStatus.SC_OK : HttpStatus.SC_UNAUTHORIZED);
-        assertInvocationStatus(secure, wrongPassword, stateB ? HttpStatus.SC_UNAUTHORIZED : HttpStatus.SC_OK);
+        assertInvocation(scoped, bearer(getAccessToken(SCOPE_A)), stateB ? HttpStatus.SC_FORBIDDEN : HttpStatus.SC_OK,
+                INVALID_SCOPE);
+        assertInvocation(scoped, bearer(getAccessToken(SCOPE_B)), stateB ? HttpStatus.SC_OK : HttpStatus.SC_FORBIDDEN,
+                INVALID_SCOPE);
+        assertInvocationError(scoped, bearer(getAccessToken(null)), HttpStatus.SC_FORBIDDEN, INVALID_SCOPE);
+        assertInvocation(open, new HashMap<>(), stateB ? HttpStatus.SC_OK : HttpStatus.SC_UNAUTHORIZED,
+                MISSING_CREDENTIALS);
+        assertInvocation(secure, new HashMap<>(), stateB ? HttpStatus.SC_UNAUTHORIZED : HttpStatus.SC_OK,
+                MISSING_CREDENTIALS);
+        assertInvocation(open, wrongPassword, stateB ? HttpStatus.SC_OK : HttpStatus.SC_UNAUTHORIZED,
+                INVALID_CREDENTIALS);
+        assertInvocation(secure, wrongPassword, stateB ? HttpStatus.SC_UNAUTHORIZED : HttpStatus.SC_OK,
+                INVALID_CREDENTIALS);
         assertInvocationStatus(productUrl(PRODUCT_CONTEXT, "/control"), bearer(getAccessToken(null)), HttpStatus.SC_OK);
+    }
+
+    /**
+     * Assert that a resource returns the expected status, and if it is an error, the expected error code.
+     *
+     * @param errorCode Error code expected if the status is an error
+     */
+    private static void assertInvocation(String url, Map<String, String> headers, int expectedStatus,
+                                         String errorCode) throws Exception {
+
+        if (expectedStatus == HttpStatus.SC_OK) {
+            assertInvocationStatus(url, headers, expectedStatus);
+        } else {
+            assertInvocationError(url, headers, expectedStatus, errorCode);
+        }
     }
 
     private void assertGatewayResources(String... resources) throws Exception {

@@ -50,9 +50,13 @@ import java.util.Objects;
 
 import static org.wso2.am.integration.test.impl.ApiProductTestHelper.AUTH_TYPE_NONE;
 import static org.wso2.am.integration.test.impl.ApiProductTestHelper.AUTH_TYPE_SECURED;
+import static org.wso2.am.integration.test.impl.ApiProductTestHelper.MISSING_CREDENTIALS;
+import static org.wso2.am.integration.test.impl.ApiProductTestHelper.assertInvocationError;
 import static org.wso2.am.integration.test.impl.ApiProductTestHelper.assertInvocationStatus;
 import static org.wso2.am.integration.test.impl.ApiProductTestHelper.createOperation;
 import static org.wso2.am.integration.test.impl.ApiProductTestHelper.editExportedAPIProduct;
+import static org.wso2.am.integration.test.impl.ApiProductTestHelper.getErrorCode;
+import static org.wso2.am.integration.test.impl.ApiProductTestHelper.getValidationErrorCode;
 import static org.wso2.am.integration.test.impl.ApiProductTestHelper.selectResources;
 import static org.wso2.am.integration.test.impl.ApiProductTestHelper.waitForGatewayAPIInfo;
 
@@ -87,6 +91,8 @@ public class APIProductContextAndVersionTestCase extends APIMIntegrationBaseTest
     private static final String API_NAME = "ProductContextVersionAPI";
     private static final String APPLICATION_NAME = "ProductContextVersionApp";
     private static final String IMPORT_DESCRIPTION = "Imported without a version";
+    /** Error code of a request for an API Product whose name and version already exist. */
+    private static final String ALREADY_EXISTS = "900300";
 
     private ApiProductTestHelper apiProductTestHelper;
     private RestAPIGatewayImpl restAPIGateway;
@@ -154,8 +160,8 @@ public class APIProductContextAndVersionTestCase extends APIMIntegrationBaseTest
                 .getContext(), expectedContext, "Gateway context");
         assertInvocationStatus(productUrl(NO_VERSION_CONTEXT, VERSION, "/open"), noCredentials(), HttpStatus.SC_OK);
         assertInvocationStatus(productUrl(NO_VERSION_CONTEXT, VERSION, "/secured"), bearer(), HttpStatus.SC_OK);
-        assertInvocationStatus(productUrl(NO_VERSION_CONTEXT, VERSION, "/secured"), noCredentials(),
-                HttpStatus.SC_UNAUTHORIZED);
+        assertInvocationError(productUrl(NO_VERSION_CONTEXT, VERSION, "/secured"), noCredentials(),
+                HttpStatus.SC_UNAUTHORIZED, MISSING_CREDENTIALS);
         // The API Product is the default version, so it is also served on the route without a version.
         assertInvocationStatus(getAPIInvocationURLHttps(NO_VERSION_CONTEXT.substring(1)) + "/open", noCredentials(),
                 HttpStatus.SC_OK);
@@ -170,14 +176,16 @@ public class APIProductContextAndVersionTestCase extends APIMIntegrationBaseTest
             + "with 400", dependsOnMethods = "testAPIProductWithoutVersionCanBeInvoked")
     public void testDuplicateAPIProductIsRejected() throws Exception {
 
-        // On another context, the conflict can only be the name and version.
+        // On another context, the conflict can only be the name and version. The error code tells a name and version
+        // conflict from a context conflict, so a version 1.0.0 conflict proves the API Product is version 1.0.0.
         String[][] duplicates = {{NO_VERSION_CONTEXT, null}, {NO_VERSION_CONTEXT, VERSION},
                 {NO_VERSION_CONTEXT + "other", null}};
         for (String[] duplicate : duplicates) {
-            assertCreateRejected(NO_VERSION_PRODUCT_NAME, duplicate[0], duplicate[1], HttpStatus.SC_CONFLICT);
+            assertCreateRejected(NO_VERSION_PRODUCT_NAME, duplicate[0], duplicate[1], HttpStatus.SC_CONFLICT,
+                    ALREADY_EXISTS);
         }
         assertCreateRejected(BLANK_VERSION_PRODUCT_NAME, "/productcontextblankversion", "",
-                HttpStatus.SC_BAD_REQUEST);
+                HttpStatus.SC_BAD_REQUEST, "400_version");
     }
 
     @Test(groups = {"wso2.am"}, description = "A new version of an API Product created without a version can be "
@@ -228,7 +236,7 @@ public class APIProductContextAndVersionTestCase extends APIMIntegrationBaseTest
         // A blank context isn't a missing one.
         product = restAPIPublisher.getApiProduct(updateProductId);
         product.setContext("");
-        assertUpdateRejected(product, "Update with a blank context");
+        assertUpdateRejected(product, "Update with a blank context", "400_context");
         assertContextAndVersionUnchanged("Update with a blank context");
     }
 
@@ -245,8 +253,10 @@ public class APIProductContextAndVersionTestCase extends APIMIntegrationBaseTest
             assertContextAndVersionUnchanged("Update with version " + version);
         }
 
-        // The other version wasn't created as an API Product of its own.
+        // The API Product exports at its own version. The other version wasn't created as an API Product of its own.
         APIProductDTO product = restAPIPublisher.getApiProduct(updateProductId);
+        Assert.assertNotNull(restAPIPublisher.exportAPIProduct(UPDATE_PRODUCT_NAME, NEW_VERSION, product.getProvider(),
+                "JSON"), "Export of version " + NEW_VERSION);
         try {
             restAPIPublisher.exportAPIProduct(UPDATE_PRODUCT_NAME, "9.9.9", product.getProvider(), "JSON");
             Assert.fail("An API Product was created with version 9.9.9");
@@ -256,7 +266,7 @@ public class APIProductContextAndVersionTestCase extends APIMIntegrationBaseTest
 
         // A blank version isn't a missing one.
         product.setVersion("");
-        assertUpdateRejected(product, "Update with a blank version");
+        assertUpdateRejected(product, "Update with a blank version", "400_version");
         assertContextAndVersionUnchanged("Update with a blank version");
     }
 
@@ -374,6 +384,7 @@ public class APIProductContextAndVersionTestCase extends APIMIntegrationBaseTest
             Assert.fail("An existing API Product was imported without overwrite");
         } catch (ApiException e) {
             Assert.assertEquals(e.getCode(), HttpStatus.SC_CONFLICT, e.getResponseBody());
+            Assert.assertEquals(getErrorCode(e.getResponseBody()), ALREADY_EXISTS, e.getResponseBody());
         }
         Assert.assertEquals(apiProductTestHelper.waitForAPIProducts(IMPORT_PRODUCT_NAME, 1).size(), 1);
     }
@@ -411,28 +422,41 @@ public class APIProductContextAndVersionTestCase extends APIMIntegrationBaseTest
     }
 
     /**
-     * Assert that creating an API Product is rejected with the given status.
+     * Assert that creating an API Product is rejected with the given status and error code.
      *
-     * @param version Version, or null to leave it out of the request
+     * @param version      Version, or null to leave it out of the request
+     * @param expectedCode Error code, or for a 400 the code of the field error, for example 400_version
      */
-    private void assertCreateRejected(String name, String context, String version, int expectedStatus) {
+    private void assertCreateRejected(String name, String context, String version, int expectedStatus,
+                                      String expectedCode) {
 
         try {
             createProduct(name, context, version);
             Assert.fail("API Product " + name + " was created with context " + context + " and version " + version);
         } catch (ApiException e) {
-            Assert.assertEquals(e.getCode(), expectedStatus, "Unexpected response for context " + context
-                    + " and version " + version + ": " + e.getResponseBody());
+            String message = "Unexpected response for context " + context + " and version " + version + ": "
+                    + e.getResponseBody();
+            Assert.assertEquals(e.getCode(), expectedStatus, message);
+            Assert.assertEquals(expectedStatus == HttpStatus.SC_BAD_REQUEST
+                    ? getValidationErrorCode(e.getResponseBody()) : getErrorCode(e.getResponseBody()),
+                    expectedCode, message);
         }
     }
 
-    private void assertUpdateRejected(APIProductDTO product, String message) {
+    /**
+     * Assert that an update of an API Product is rejected as invalid.
+     *
+     * @param expectedCode Code of the field error, for example 400_version
+     */
+    private void assertUpdateRejected(APIProductDTO product, String message, String expectedCode) {
 
         try {
             restAPIPublisher.updateAPIProduct(product);
             Assert.fail(message + " was accepted");
         } catch (ApiException e) {
             Assert.assertEquals(e.getCode(), HttpStatus.SC_BAD_REQUEST, message + ": " + e.getResponseBody());
+            Assert.assertEquals(getValidationErrorCode(e.getResponseBody()), expectedCode,
+                    message + ": " + e.getResponseBody());
         }
     }
 
