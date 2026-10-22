@@ -38,7 +38,6 @@
             <class name="org.wso2.am.integration.tests.other.APIInvocationWithMessageTypeProperty"/>
             <class name="org.wso2.am.integration.tests.other.AdvancedConfigurationsTestCase"/>
             <class name="org.wso2.am.integration.tests.aiapi.AIAPITestCase"/>
-            <class name="org.wso2.am.integration.tests.aiapi.GeminiAPIUnlimitedTierDisabledTestCase"/>
             <class name="org.wso2.am.integration.tests.mcp.MCPServerTestCase"/>
             <class name="org.wso2.am.integration.tests.mcp.MCPAssociatedAPIResourceUpdateTestCase"/>
         </classes>
@@ -179,6 +178,18 @@
             <class name="org.wso2.am.integration.tests.jwt.FederatedUserJWTTestCase"/>
             <class name="org.wso2.am.integration.tests.header.CORSAccessControlAllowCredentialsHeaderTestCase"/>
             <class name="org.wso2.am.integration.tests.header.CORSHeadersForAllAPITypesTestCase"/>
+        </classes>
+    </test>
+
+    <!-- AccessControlAndUnlimitedTierRestartSetup applies a single server restart (@BeforeTest/@AfterTest)
+         shared by both classes below: ResourceAccessControlTestCase (no [[resource.access_control]] blocks ->
+         default.json fallback) and GeminiAPIUnlimitedTierDisabledTestCase (enable_unlimited_tier = false). -->
+    <test name="apim-access-control-and-unlimited-tier-tests" preserve-order="true" parallel="false" group-by-instances="true">
+        <parameter name="group" value="group1"/>
+        <classes>
+            <class name="org.wso2.am.integration.tests.security.AccessControlAndUnlimitedTierRestartSetup"/>
+            <class name="org.wso2.am.integration.tests.security.ResourceAccessControlTestCase"/>
+            <class name="org.wso2.am.integration.tests.aiapi.GeminiAPIUnlimitedTierDisabledTestCase"/>
         </classes>
     </test>
 
