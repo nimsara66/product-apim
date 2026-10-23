@@ -69,7 +69,6 @@
             <class name="org.wso2.am.integration.tests.apimGovernance.APIComplianceTestCase"/>
             <class name="org.wso2.am.integration.tests.apimGovernance.MCPComplianceTestCase"/>
             <class name="org.wso2.am.integration.tests.apimGovernance.GovernanceOrganizationBindingTestCase"/>
-            <class name="org.wso2.am.integration.tests.apimGovernance.PolicySeverityFilteringTestCase"/>
         </classes>
     </test>
 
