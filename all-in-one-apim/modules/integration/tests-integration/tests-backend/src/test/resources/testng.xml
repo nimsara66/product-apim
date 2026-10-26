@@ -58,6 +58,9 @@
             <class name="org.wso2.am.integration.tests.api.revision.APIProductRevisionTestCase"/>
             <class name="org.wso2.am.integration.tests.apiproduct.APIProductCreationTestCase"/>
             <class name="org.wso2.am.integration.tests.apiproduct.lifecycle.APIProductLifecycleTest"/>
+            <class name="org.wso2.am.integration.tests.apiproduct.APIProductRevisionResourcesTestCase"/>
+            <class name="org.wso2.am.integration.tests.apiproduct.APIProductLevelThrottlingTestCase"/>
+            <class name="org.wso2.am.integration.tests.apiproduct.APIProductContextAndVersionTestCase"/>
         </classes>
     </test>
 
