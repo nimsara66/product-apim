@@ -1176,6 +1176,7 @@
   "apim.synapse_artifact_generator.thread_pool.keep_alive_time_ms": "60000",
   "apim.synapse_artifact_generator.thread_pool.queue_capacity": "50",
   "apim.certificate_manager.events_enabled": true,
+  "apim.graphql.enforce_operation_settings_on_advanced_queries": true,
   "transport.thrift.agent.queue_size": "32768",
   "transport.thrift.agent.batch_size": "200",
   "transport.thrift.agent.core_pool_size": "1",
