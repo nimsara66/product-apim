@@ -18,6 +18,10 @@
     APIs will be protected with OAuth2 security-->
     <EnableMTLSForAPIs>true</EnableMTLSForAPIs>
 
+    <GraphQL>
+        <EnforceOperationSettingsOnAdvancedQueries>{{apim.graphql.enforce_operation_settings_on_advanced_queries}}</EnforceOperationSettingsOnAdvancedQueries>
+    </GraphQL>
+
     <!-- These parameters will be used to set the pool size of HTTP client-->
     <HttpClient>
          <MaxTotal>{{apim.http_client.max_total}}</MaxTotal>
