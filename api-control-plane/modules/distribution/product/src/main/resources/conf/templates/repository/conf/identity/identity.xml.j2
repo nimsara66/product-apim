@@ -1418,6 +1418,9 @@
             </GetPolicyDoc>
         </PolicyEditorService>
         {% endif %}
+        <OAuthAdminService>
+            <ClientSecretRetrievalPermission>{{oauth_admin_service.client_secret_retrieval_permission | default('/permission/admin/manage/identity/applicationmgt/view')}}</ClientSecretRetrievalPermission>
+        </OAuthAdminService>
     </AdminServices>
 
     <UserClaimUpdate>
