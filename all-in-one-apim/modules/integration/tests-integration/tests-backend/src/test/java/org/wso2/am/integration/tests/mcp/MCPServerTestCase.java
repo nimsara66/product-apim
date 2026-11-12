@@ -23,6 +23,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.client.WireMock;
 import com.google.gson.Gson;
+import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
@@ -96,6 +97,8 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 import static com.github.tomakehurst.wiremock.client.WireMock.containing;
@@ -779,6 +782,32 @@ public class MCPServerTestCase extends APIMIntegrationBaseTest {
                 mismatch("Schema definition", TARGET_ECHO, EXPECTED_SCHEMA_ECHO, echoOp.getSchemaDefinition()));
         Assert.assertEquals(echoOp.getDescription(), DESC_ECHO,
                 mismatch("Description", TARGET_ECHO, DESC_ECHO, echoOp.getDescription()));
+    }
+
+    @Test(groups = {GROUP_WSO2_AM}, description = "Exported MCP Server definitions declare the default GET "
+            + "resource as unauthenticated and POST as authenticated",
+            dependsOnMethods = {"createMCPServerUsingOpenAPIDefinition", "createMCPServerUsingAPI",
+                    "createMCPServerUsingThirdPartyMCPServer"})
+    public void testDefaultResourceAuthTypesInExportedDefinition() throws Exception {
+
+        for (String mcpServerId : Arrays.asList(mcpServerFromOpenApiId, mcpServerFromApiId, mcpServerProxyId)) {
+            File archive = restAPIPublisher.exportMCPServer(mcpServerId, "JSON");
+            String swagger;
+            try (ZipFile zip = new ZipFile(archive)) {
+                ZipEntry entry = zip.stream()
+                        .filter(e -> e.getName().endsWith("/Definitions/swagger.json"))
+                        .findFirst()
+                        .orElse(null);
+                Assert.assertNotNull(entry, "Export of MCP Server " + mcpServerId + " has no Definitions/swagger.json");
+                swagger = IOUtils.toString(zip.getInputStream(entry), StandardCharsets.UTF_8);
+            }
+            JSONObject mcpPath = new JSONObject(swagger).getJSONObject("paths").getJSONObject("/mcp");
+            // POST carries authenticated JSON-RPC requests, even though the unsupported SSE GET is unauthenticated.
+            Assert.assertEquals(mcpPath.getJSONObject("get").getString("x-auth-type"), "None",
+                    "GET /mcp auth type of MCP Server " + mcpServerId);
+            Assert.assertEquals(mcpPath.getJSONObject("post").getString("x-auth-type"),
+                    "Application & Application User", "POST /mcp auth type of MCP Server " + mcpServerId);
+        }
     }
 
     @Test(groups = {GROUP_WSO2_AM}, description = "Create MCP server using a third-party MCP Server (proxy)",

@@ -1802,6 +1802,32 @@ public class RestAPIPublisherImpl {
     }
 
     /**
+     * Export the working copy of an MCP Server as a zip archive.
+     *
+     * @param mcpServerId UUID of the MCP Server
+     * @param format      Format of the exported files (JSON or YAML)
+     * @return Exported zip archive
+     * @throws ApiException If the export fails
+     */
+    public File exportMCPServer(String mcpServerId, String format) throws ApiException {
+
+        // Same as the API Product export: ask for the zip only, not the server-side archive path.
+        List<Pair> queryParams = new ArrayList<>();
+        queryParams.addAll(apiPublisherClient.parameterToPair("mcpServerId", mcpServerId));
+        queryParams.addAll(apiPublisherClient.parameterToPair("format", format));
+        queryParams.addAll(apiPublisherClient.parameterToPair("preserveStatus", false));
+        queryParams.addAll(apiPublisherClient.parameterToPair("latestRevision", false));
+        Map<String, String> headerParams = new HashMap<>();
+        headerParams.put("Accept", "application/zip");
+        okhttp3.Call call = apiPublisherClient.buildCall("/mcp-servers/export", "GET", queryParams,
+                new ArrayList<>(), null, headerParams, new HashMap<>(), new HashMap<>(),
+                new String[]{"OAuth2Security"}, null);
+        ApiResponse<File> apiResponse = apiPublisherClient.execute(call, File.class);
+        Assert.assertEquals(apiResponse.getStatusCode(), HttpStatus.SC_OK);
+        return apiResponse.getData();
+    }
+
+    /**
      * Import an API Product from a zip archive, without importing or updating its dependent APIs.
      *
      * @param file                Zip archive of the API Product
