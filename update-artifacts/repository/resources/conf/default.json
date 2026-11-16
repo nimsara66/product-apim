@@ -649,6 +649,7 @@
   "apim.mcp.enable": true,
   "apim.mcp.mcp_path_append_enabled": true,
   "apim.mcp.enforce_auth_for_all_mcp_methods": false,
+  "apim.mcp.enable_outbound_auth_header": true,
   "apim.api_product.enable_revision_based_resources": false,
   "apim.mediation.enable_secure_xml_processing": true,
   "apim.devportal.mode": "HYBRID",
