@@ -2808,6 +2808,22 @@
         <Resource context="(.*)/console(.*)" secured="false" http-method="all"/>
         <Resource context="(.*)/commonauth(.*)" secured="false" http-method="all"/>
         <Resource context="/t/(.*)/carbon(.*)" secured="false" http-method="all"/>
+        <!-- These Carbon admin SOAP services have no remote caller within the product. Without an entry here
+             the unauthenticated "/services(.*)" allow rules below let anyone reach them. Callers must now authenticate
+             and hold the permission listed. In-process callers (management console, tenant URL filter) do not
+             pass through this valve and are not affected. -->
+        <Resource context="(.*)/services/OpenIDProviderService(.*)" secured="true" http-method="all">
+            <Permissions>/permission/admin</Permissions>
+        </Resource>
+        <Resource context="(.*)/services/RegistryEventPublishService(.*)" secured="true" http-method="all">
+            <Permissions>/permission/admin/manage/event</Permissions>
+        </Resource>
+        <Resource context="(.*)/services/EventPublishService(.*)" secured="true" http-method="all">
+            <Permissions>/permission/admin/manage/event</Permissions>
+        </Resource>
+        <Resource context="(.*)/services/PackageInfoService(.*)" secured="true" http-method="all">
+            <Permissions>/permission/admin/manage</Permissions>
+        </Resource>
         <Resource context="/services(.*)" secured="false" http-method="all"/>
         <Resource context="/t/(.*)/services(.*)" secured="false" http-method="all"/>
         <Resource context="(.*)/samlsso(.*)" secured="false" http-method="all"/>
