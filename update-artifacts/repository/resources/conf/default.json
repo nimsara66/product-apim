@@ -1166,6 +1166,7 @@
   "apim.gateway_notification.cleanup.expiry_time": "120",
   "apim.gateway_notification.cleanup.data_retention_period": "2629800",
   "apim.rest_api.xss_protection_header_value": "1; mode=block",
+  "apim.rest_api.enable_subject_aware_user_resolution": false,
   "apim.rest_api.admin_permission_restricted_api": [
     {
       "uri_path": "/api/am/gateway/*",
