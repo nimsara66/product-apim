@@ -35,8 +35,8 @@ import java.net.URL;
  */
 public class HostValidationDisabledTestCase extends APIMIntegrationBaseTest {
 
-    private static final String LINK_LOCAL_URL = "http://169.254.169.254/latest/meta-data/";
-    private static final String LOOPBACK_URL   = "http://127.0.0.1:9999/api";
+    private static final String EXTERNAL_URL = "http://example.com/endpoint";
+    private static final String LOOPBACK_URL = "http://127.0.0.1:9999/api";
 
     private String apiId;
 
@@ -56,7 +56,7 @@ public class HostValidationDisabledTestCase extends APIMIntegrationBaseTest {
     @Test(groups = {"wso2.am"},
             description = "Host validation [feature disabled]: all platform checks skipped, nothing blocked")
     public void testHostValidationDisabled_NothingBlocked() throws Exception {
-        ApiEndpointValidationResponseDTO s2dto1 = restAPIPublisher.validateEndpointRaw(LINK_LOCAL_URL, apiId);
+        ApiEndpointValidationResponseDTO s2dto1 = restAPIPublisher.validateEndpointRaw(EXTERNAL_URL, apiId);
         Assert.assertNotNull(s2dto1, "[feature disabled] Endpoint validation response must not be null");
         if (s2dto1.getError() != null) {
             Assert.assertFalse(s2dto1.getError().contains("could not be resolved"),

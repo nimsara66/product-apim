@@ -69,6 +69,8 @@ public class HostValidationTenantAllowModeTestCase extends APIMIntegrationBaseTe
 
     private static final String BLOCKED_URL = "http://evil.attacker.com/endpoint";
     private static final String ALLOWED_URL = "http://api.allowed.example.com/endpoint";
+    // Not allow-listed; a reserved domain for the calls that are expected to go out.
+    private static final String OUTBOUND_URL = "http://example.com/endpoint";
 
     private static final String TENANT_DOMAIN        = "hvtest.com";
     private static final String TENANT_ADMIN_USERNAME = "hvTestAdmin";
@@ -154,7 +156,7 @@ public class HostValidationTenantAllowModeTestCase extends APIMIntegrationBaseTe
             description = "Host validation: allow mode disabled — endpoint validation is not blocked")
     public void testAllowModeDisabled_EndpointValidationNotBlocked() throws Exception {
         // Default: no NetworkSecurityAccessControl in tenant config. Allow mode must not trigger.
-        ApiEndpointValidationResponseDTO dto = restAPIPublisher.validateEndpointRaw(BLOCKED_URL, apiId);
+        ApiEndpointValidationResponseDTO dto = restAPIPublisher.validateEndpointRaw(OUTBOUND_URL, apiId);
         if (dto.getError() != null) {
             Assert.assertFalse(dto.getError().contains("could not be resolved"),
                     "URL should not be blocked by host validation when allow mode is disabled, error: " + dto.getError());
@@ -695,14 +697,14 @@ public class HostValidationTenantAllowModeTestCase extends APIMIntegrationBaseTe
             enableTenantAllowMode(new String[]{"*.allowed.example.com"});
             // Super tenant is blocked by its own allow mode config.
             ApiEndpointValidationResponseDTO superDto =
-                    restAPIPublisher.validateEndpointRaw(BLOCKED_URL, apiId);
+                    restAPIPublisher.validateEndpointRaw(OUTBOUND_URL, apiId);
             Assert.assertNotNull(superDto.getError(), "Expected host validation block for super tenant");
             Assert.assertTrue(superDto.getError().contains("could not be resolved"),
                     "Super tenant allow mode should block non-matching URL, got: " + superDto.getError());
 
             // New tenant has default config (no NetworkSecurityAccessControl block — feature inactive).
             ApiEndpointValidationResponseDTO tenantDto =
-                    tenantPublisher.validateEndpointRaw(BLOCKED_URL, null);
+                    tenantPublisher.validateEndpointRaw(OUTBOUND_URL, null);
             Assert.assertNotNull(tenantDto, "Tenant endpoint validation response must not be null");
             if (tenantDto.getError() != null) {
                 Assert.assertFalse(tenantDto.getError().contains("could not be resolved"),
