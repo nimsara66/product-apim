@@ -1016,6 +1016,13 @@
         <Callback>
             <EnforceLiteralCharacters>{{oauth.callback.enforce_literal_characters}}</EnforceLiteralCharacters>
         </Callback>
+
+        <!-- Configuration for allowing users to hexify the x5t parameter in JWT token -->
+        {% if oauth.jwt_x5t_hexify_required is defined %}
+        <JWTX5tHexifyingRequired>{{oauth.jwt_x5t_hexify_required}}</JWTX5tHexifyingRequired>
+        {% else %}
+        <JWTX5tHexifyingRequired>true</JWTX5tHexifyingRequired>
+        {% endif %}
     </OAuth>
 
     <RestApiAuthentication>
