@@ -85,6 +85,7 @@ public class Constants {
 
     public static final String APIM_CONTAINER_USER_HOME = "/home/wso2carbon";
     public static final String DEPLOYMENT_TOML_PATH = "/repository/conf/deployment.toml";
+    public static final String SOLR_INDEX_DIR_PATH = "/solr";
 
     public static final String DEFAULT_APIM_API_DEPLOYER = "api/am/publisher/v4/";
     public static final String DEFAULT_DEVPORTAL = "api/am/devportal/v3/";
