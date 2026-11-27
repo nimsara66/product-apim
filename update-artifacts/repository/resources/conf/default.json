@@ -574,6 +574,7 @@
   "apim.analytics.properties.proxy_config_port": "$ref{apim.proxy_config.port}",
   "apim.analytics.properties.proxy_config_username": "$ref{apim.proxy_config.username}",
   "apim.analytics.properties.proxy_config_password": "$ref{apim.proxy_config.password}",
+  "apim.analytics.properties.moesif_proxy_enable": false,
   "apim.analytics.properties.keystore_location": "${carbon.home}/repository/resources/security/$ref{keystore.primary.file_name}",
   "apim.analytics.properties.keystore_password": "$ref{keystore.primary.password}",
   "apim.analytics.properties.truststore_location": "${carbon.home}/repository/resources/security/$ref{truststore.file_name}",
