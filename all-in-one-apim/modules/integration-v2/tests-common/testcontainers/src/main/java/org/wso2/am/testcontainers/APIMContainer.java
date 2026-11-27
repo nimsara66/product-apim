@@ -17,6 +17,7 @@
 
 package org.wso2.am.testcontainers;
 
+import com.github.dockerjava.api.model.Volume;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
 import org.apache.log4j.MDC;
@@ -97,6 +98,11 @@ public class APIMContainer extends GenericContainer<APIMContainer> {
         withExtraHost("host.docker.internal", "host-gateway");
 
         withNetwork(ContainerNetwork.SHARED_NETWORK);
+
+        // Mount Solr on an anonymous volume to prevent overlayfs copy-up from invalidating Lucene's index lock.
+        // Preserve existing Solr index data and directory ownership from the image.
+        withCreateContainerCmdModifier(cmd -> cmd.withVolumes(new Volume(getContainerSolrPath())));
+
         // Copy the modified deployment.toml to the container
         withCopyToContainer(Transferable.of(deploymentTomlContent), getContainerTomlPath());
 
@@ -137,6 +143,11 @@ public class APIMContainer extends GenericContainer<APIMContainer> {
 
     public String getGatewayUrl() {
         return String.format("https://%s:%d/", getHost(), gatewayHttpsPort);
+    }
+
+    public String getContainerSolrPath() {
+        return Constants.APIM_CONTAINER_USER_HOME + "/" + System.getProperty("apim.server.name") +
+                Constants.SOLR_INDEX_DIR_PATH;
     }
 
     public String getContainerTomlPath() {
