@@ -316,6 +316,13 @@
         </classes>
     </test>
 
+    <test name="apim-tenant-validation" preserve-order="true" parallel="false">
+        <parameter name="group" value="group3"/>
+        <classes>
+            <class name="org.wso2.am.integration.tests.other.TenantDomainValidationTestCase"/>
+        </classes>
+    </test>
+
     <!-- Must remain the LAST group3 <test> block. APIEndpointCertificateTestCase
          deletes all endpoint certificates, which can leave the gateway's HTTPS
          sender without a trust manager and stall control-plane artifact sync for
@@ -558,11 +565,6 @@
         <parameter name="group" value="group1"/>
         <classes>
             <class name="org.wso2.am.integration.tests.organization.ConsumerOrganizationVisibilityTestCase"/>
-        </classes>
-    </test>
-    <test name="apim-tenant-validation" preserve-order="true" parallel="false">
-        <classes>
-            <class name="org.wso2.am.integration.tests.other.TenantDomainValidationTestCase"/>
         </classes>
     </test>
     <test name="apim-integration-tests-apim-is-tenant-sync" preserve-order="true" parallel="false"
