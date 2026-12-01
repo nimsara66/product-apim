@@ -940,6 +940,10 @@
         </AllowedScopes>
         {% endif %}
 
+        {% if oauth.drop_unrequested_oidc_scopes is defined %}
+        <DropUnrequestedOIDCScopes>{{oauth.drop_unrequested_oidc_scopes}}</DropUnrequestedOIDCScopes>
+        {% endif %}
+
         {% if oauth.default_requested_scopes is defined %}
         <!-- Configuration to pass a list of default requested scopes. -->
         <DefaultRequestedScopes>
